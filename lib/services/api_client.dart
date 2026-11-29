@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/models/education.dart';
 
 /// Exception yang dilempar ketika API membalas dengan status di luar 2xx.
 class ApiException implements Exception {
@@ -82,6 +83,40 @@ class ApiClient {
       headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
     );
     _ensureSuccess(response);
+  }
+
+    /// Mengambil seluruh riwayat pendidikan (endpoint publik).
+  Future<List<Education>> getEducations() async {
+    final response = await _client.get(
+      _uri('/api/v1/education/'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+
+    final decoded = _decode(response) as List<dynamic>;
+    return decoded
+        .map((item) => Education.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Menambahkan riwayat pendidikan baru (butuh token)
+  Future<Education> createEducation(
+    Education education, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/education/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(education.toJson()),
+    );
+    _ensureSuccess(response);
+
+    final decoded = _decode(response) as Map<String, dynamic>;
+    return Education.fromJson(decoded);
   }
 
   /// Decode body sebagai UTF-8 supaya karakter non-ASCII tidak rusak.
