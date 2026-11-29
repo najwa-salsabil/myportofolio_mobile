@@ -111,9 +111,7 @@ class _EducationListScreenState extends State<EducationListScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: SizedBox(
                     height: constraints.maxHeight,
-                    child: const Center(
-                      child: Text('Belum ada data edukasi.'),
-                    ),
+                    child: const Center(child: Text('Belum ada data edukasi.')),
                   ),
                 ),
               ),

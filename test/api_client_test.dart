@@ -28,23 +28,25 @@ void main() {
   );
 
   group('ApiClient education', () {
-    test('getEducations memanggil endpoint publik dan mem-parsing daftar',
-        () async {
-      final client = MockClient((request) async {
-        expect(request.method, 'GET');
-        expect(request.url.toString(), '$baseUrl/api/v1/education/');
-        expect(request.headers.containsKey('Authorization'), isFalse);
-        return http.Response(jsonEncode([sampleJson]), 200);
-      });
-      final api = ApiClient(client: client, baseUrl: baseUrl);
+    test(
+      'getEducations memanggil endpoint publik dan mem-parsing daftar',
+      () async {
+        final client = MockClient((request) async {
+          expect(request.method, 'GET');
+          expect(request.url.toString(), '$baseUrl/api/v1/education/');
+          expect(request.headers.containsKey('Authorization'), isFalse);
+          return http.Response(jsonEncode([sampleJson]), 200);
+        });
+        final api = ApiClient(client: client, baseUrl: baseUrl);
 
-      final result = await api.getEducations();
+        final result = await api.getEducations();
 
-      expect(result, hasLength(1));
-      expect(result.first.institution, 'Universitas Indonesia');
-      expect(result.first.gpa, 3.75);
-      expect(result.first.isOngoing, isTrue);
-    });
+        expect(result, hasLength(1));
+        expect(result.first.institution, 'Universitas Indonesia');
+        expect(result.first.gpa, 3.75);
+        expect(result.first.isOngoing, isTrue);
+      },
+    );
 
     test('createEducation mengirim token dan tidak mengirim id', () async {
       late http.Request captured;

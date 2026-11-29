@@ -1,6 +1,8 @@
+[![CI](https://github.com/najwa-salsabil/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/najwa-salsabil/myportofolio_mobile/actions/workflows/main.yaml)
+
 # MyPortfolio Mobile
 
-Aplikasi mobile portofolio pribadi yang dibangun dengan **Flutter** untuk mata kuliah Pemrograman Berbasis Platform (CSGE602022), Fasilkom UI, Semester Gasal 2026/2027. Aplikasi ini adalah versi mobile dari website portofolio Django yang sudah dikembangkan pada paruh pertama semester, dan nantinya akan dihubungkan dengan REST API dari backend tersebut.
+Aplikasi mobile portofolio pribadi yang dibangun dengan **Flutter** untuk mata kuliah Pemrograman Berbasis Platform, Fasilkom UI, Semester Gasal 2026/2027. Aplikasi ini adalah versi mobile dari website portofolio Django yang sudah dikembangkan pada paruh pertama semester, dan nantinya akan dihubungkan dengan REST API dari backend tersebut.
 
 **Nama:** Najwa Salsabil
 **NPM:** 2506588701
@@ -13,13 +15,40 @@ Aplikasi mobile portofolio pribadi yang dibangun dengan **Flutter** untuk mata k
 
 ## Cara Menjalankan
 
-Pastikan Flutter SDK sudah terpasang (cek dengan `flutter doctor`).
+### Prasyarat
+
+- Flutter SDK versi stable (cek dengan `flutter doctor`)
+- Backend Django MyPortfolio yang sudah berjalan: <https://github.com/najwa-salsabil/myportofolio.git>
+
+### Setup
 
 ```
-git clone https://github.com/<username>/myportofolio_mobile.git
+git clone https://github.com/najwa-salsabil/myportofolio_mobile.git
 cd myportofolio_mobile
 flutter pub get
-flutter run -d chrome
+dart run build_runner build --delete-conflicting-outputs
+```
+
+Berkas `*.g.dart` tidak disimpan di repositori, jadi `build_runner` wajib dijalankan setelah clone dan setiap kali model di `lib/models/` diubah.
+
+### Menjalankan Aplikasi
+
+Jalankan backend Django terlebih dahulu dengan `python manage.py runserver`, lalu:
+
+```
+# Chrome
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+
+# Android emulator (default http://10.0.2.2:8000)
+flutter run
+```
+
+Nilai `API_BASE_URL` menentukan alamat backend yang dipanggil aplikasi. Jika tidak diisi, aplikasi memakai `http://10.0.2.2:8000`, yaitu alamat komputer host dari dalam Android emulator.
+
+### Menjalankan Pengujian
+
+```
+flutter test
 ```
 
 Untuk menjalankan di emulator atau perangkat Android, gunakan `flutter run` tanpa opsi `-d chrome`.
@@ -73,5 +102,17 @@ AI Disclosure: Tidak Menggunakan AI.
 3. Formulir disusun dalam satu **`Column`** vertikal karena pengguna biasanya mengisi formulir dari atas ke bawah, dan susunan ini paling mudah dibaca di layar ponsel yang sempit. Field tanggal mulai dan tanggal selesai diletakkan berdampingan dalam **`Row`** dengan **`Expanded`** karena keduanya saling berkaitan sebagai satu periode, dan `Expanded` membagi lebar layar secara rata agar keduanya tidak melebihi layar. **Widget pengatur jarak** seperti `Padding` memberi ruang di sekitar setiap field agar tidak saling menempel dan area sentuhnya tetap nyaman. **Widget penggulir** `SingleChildScrollView` membuat seluruh isi formulir bisa digulir ketika tingginya melebihi layar, misalnya di layar sempit atau saat papan ketik muncul dan menutupi setengah layar. Tanpa widget ini, field di bagian bawah dan tombol Simpan bisa tidak terjangkau dan Flutter akan menampilkan error overflow.
 
 4. **`GlobalKey<FormState>`** adalah kunci yang terhubung ke widget `Form`, sehingga kode di luar field bisa mengakses state formulir melalui `_formKey.currentState`. **`validator`** adalah fungsi pada setiap field yang memeriksa nilai input dan mengembalikan pesan error jika tidak valid, atau `null` jika valid. Saat tombol Simpan ditekan, **`validate()`** menjalankan seluruh `validator` di dalam form sekaligus, menampilkan pesan error di bawah field yang bermasalah, lalu mengembalikan `true` hanya jika semua field lolos. Dialog ringkasan baru ditampilkan setelah `validate()` bernilai `true`. Contoh nilai yang ditolak adalah IPK `5`. Field IPK sudah memakai papan ketik angka (`TextInputType.numberWithOptions`), tetapi papan ketik hanya membatasi tombol yang ditampilkan dan tidak memeriksa makna nilainya. Pengguna tetap bisa mengetik `5` yang berada di luar rentang 0.00 sampai 4.00, dan di Chrome papan ketik fisik bahkan tetap bisa mengetik huruf. Begitu juga isian berupa spasi saja tetap lolos dari jenis input apa pun, sehingga validasi tambahan seperti pengecekan rentang angka dan `value.trim().isEmpty` tetap diperlukan.
+
+AI Disclosure: Tidak Menggunakan AI.
+
+### Tugas 9
+
+1. **`@JsonSerializable(fieldRename: FieldRename.snake)`** membuat pemetaan antara field Dart berformat camelCase (misalnya `fieldOfStudy`) dan kunci JSON berformat snake_case milik DRF (`field_of_study`) dihasilkan otomatis oleh `build_runner` dari satu sumber, yaitu kelas model. Kalau widget menyusun `Map<String, dynamic>` sendiri, nama kunci ditulis manual di banyak tempat dan kesalahan ketik tidak terdeteksi saat kompilasi. **`@JsonKey(includeToJson: false)`** pada `id` memastikan UUID yang dibuat server tidak ikut terkirim saat POST, sehingga klien tidak bisa mengirim `id` kosong atau `id` milik entri lain. Pada model `Education`, salah satu bug yang dicegah adalah nilai IPK. DRF `DecimalField` mengirim IPK sebagai string `"3.75"`, bukan angka. Jika data dibaca dari map mentah dengan `json['gpa'] as double`, aplikasi akan crash dengan `TypeError` saat membuka daftar edukasi. Dengan model, konversi ini cukup ditangani sekali oleh `GpaConverter` dan diuji di `test/education_test.dart`. Hal yang sama berlaku untuk tanggal, yang selalu dikirim dalam format `YYYY-MM-DD` yang diterima `DateField`.
+
+2. Method **`build()`** bisa dipanggil berkali-kali, misalnya setiap `setState()`, saat ukuran layar berubah, saat keyboard muncul, atau saat widget parent dibangun ulang. Jika `Future` dibuat di dalam `build()`, setiap pemanggilan itu mengirim request HTTP baru, `FutureBuilder` kembali ke kondisi loading sehingga tampilan berkedip, dan server menerima request berulang yang tidak perlu. **`initState()`** hanya dijalankan sekali saat state dibuat, jadi request awal hanya terkirim sekali dan pemuatan ulang dilakukan secara eksplisit lewat `_reload()`. **`ApiException`** lebih baik daripada `null` karena `null` tidak membedakan antara "data memang kosong" dan "request gagal", serta tidak membawa informasi status. Setiap pemanggil juga harus ingat melakukan pengecekan `null`, dan jika lupa, kegagalan bisa tampil sebagai daftar kosong. Exception yang dilempar otomatis diteruskan ke `snapshot.hasError` di `FutureBuilder` sehingga layar error dengan tombol Retry muncul, dan `statusCode` di dalamnya memungkinkan form membedakan 401 (minta login ulang), 400 (data ditolak), dan 403 (tidak punya izin).
+
+3. **`SessionAuthentication`** menyimpan sesi di server dan mengirim `sessionid` lewat cookie yang otomatis disertakan browser pada setiap request. Karena cookie terkirim otomatis, Django mewajibkan token CSRF untuk request yang mengubah data. **`TokenAuthentication`** memberikan token yang disimpan di tabel `authtoken_token`, lalu klien sendiri yang mengirimkannya secara eksplisit melalui header `Authorization: Token <key>`. Aplikasi mobile tidak punya pengelolaan cookie dan CSRF bawaan seperti browser, dan saat berjalan di Chrome, Flutter Web berada di origin yang berbeda dari Django (`localhost:19966` dan `localhost:8000`), sehingga cookie lintas origin beserta CSRF akan merepotkan. Header token lebih sederhana dan bekerja sama di Android maupun web. **SessionAuthentication tetap diaktifkan** karena halaman web Django, Django Admin, dan browsable API diakses lewat browser dan masih bergantung pada login berbasis sesi. DRF mencoba setiap kelas autentikasi secara berurutan, jadi keduanya bisa berjalan bersamaan. Saya menaruh `TokenAuthentication` di urutan pertama karena DRF menentukan status respons dari kelas pertama, sehingga token yang tidak valid menghasilkan 401 yang bisa ditangani aplikasi, bukan 403.
+
+4. Job **`build`** memakai workflow `flutter_package.yml` dari **`very_good_workflows`**. Di balik layar, workflow ini memasang Flutter, menjalankan `flutter pub get`, menjalankan perintah `setup` yang saya isi dengan `build_runner`, memeriksa format kode dengan `dart format --set-exit-if-changed`, menjalankan analisis statis dengan `flutter analyze`, menjalankan seluruh test dengan coverage, lalu membandingkan coverage dengan `min_coverage` (berkas `*.g.dart` dikecualikan). Job ini adalah bagian CI yang memastikan setiap push tetap rapi dan lulus pengujian. Job **`build_apk`** adalah bagian CD yang baru berjalan jika `build` berhasil (`needs: build`). Job ini membuat ulang kode hasil generasi, mengompilasi APK release, lalu mengunggahnya sebagai artefak `app-release-apk` yang bisa diunduh dari halaman GitHub Actions. Berkas **`*.g.dart` dimasukkan ke `.gitignore`** karena berkas itu sepenuhnya bisa dibuat ulang dari kelas model. Jika ikut di-commit, berkas tersebut bisa tertinggal dari model saat seseorang lupa menjalankan `build_runner`, memperbesar diff, dan sering menimbulkan konflik merge. Dengan menjadikan model sebagai satu-satunya sumber kebenaran, CI selalu membangun aplikasi dari kode generasi yang dibuat ulang dan dijamin sesuai dengan model terbaru.
 
 AI Disclosure: Tidak Menggunakan AI.

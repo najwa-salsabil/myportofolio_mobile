@@ -6,6 +6,7 @@ import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 
 class ItemCard extends StatelessWidget {
   final ItemHomepage item;
@@ -37,7 +38,13 @@ class ItemCard extends StatelessWidget {
         navigator.push(
           MaterialPageRoute(builder: (context) => const ProjectFormPage()),
         );
+      case "Lihat Edukasi":
+        navigator.push(
+          MaterialPageRoute(builder: (context) => const EducationListScreen()),
+        );
       case "Tambah Edukasi":
+        final loggedIn = await ensureLoggedIn(context);
+        if (!loggedIn) return;
         navigator.push(
           MaterialPageRoute(builder: (context) => const EducationFormPage()),
         );

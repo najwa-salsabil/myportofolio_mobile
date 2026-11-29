@@ -33,14 +33,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
   bool _isOngoing = false;
   bool _isSubmitting = false;
 
-  final List<String> _degrees = const [
-    'SMA/SMK',
-    'D3',
-    'D4',
-    'S1',
-    'S2',
-    'S3',
-  ];
+  final List<String> _degrees = const ['SMA/SMK', 'D3', 'D4', 'S1', 'S2', 'S3'];
 
   @override
   void dispose() {
@@ -78,9 +71,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
       labelText: label,
       hintText: hint,
       suffixIcon: suffixIcon,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(5.0),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(5.0)),
     );
   }
 
@@ -119,8 +110,9 @@ class _EducationFormPageState extends State<EducationFormPage> {
 
   void _showSuccessDialog(Education education) {
     final gpaText = education.gpa?.toStringAsFixed(2) ?? '-';
-    final descriptionText =
-        education.description.isEmpty ? '-' : education.description;
+    final descriptionText = education.description.isEmpty
+        ? '-'
+        : education.description;
 
     showDialog<void>(
       context: context,
@@ -378,8 +370,9 @@ class _EducationFormPageState extends State<EducationFormPage> {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: _inputDecoration(
                     "IPK (opsional)",
                     hint: "Contoh: 3.75",
@@ -389,13 +382,18 @@ class _EducationFormPageState extends State<EducationFormPage> {
                     if (value == null || value.trim().isEmpty) {
                       return null;
                     }
-                    final gpa =
-                        double.tryParse(value.trim().replaceAll(',', '.'));
+                    final gpa = double.tryParse(
+                      value.trim().replaceAll(',', '.'),
+                    );
                     if (gpa == null) {
                       return "IPK harus berupa angka!";
                     }
                     if (gpa < 0 || gpa > 4) {
                       return "IPK harus di antara 0.00 dan 4.00!";
+                    }
+                    final pattern = RegExp(r'^\d+([.,]\d{1,2})?$');
+                    if (!pattern.hasMatch(value.trim())) {
+                      return "IPK maksimal 2 angka di belakang koma!";
                     }
                     return null;
                   },

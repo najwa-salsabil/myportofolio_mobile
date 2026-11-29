@@ -85,7 +85,7 @@ class ApiClient {
     _ensureSuccess(response);
   }
 
-    /// Mengambil seluruh riwayat pendidikan (endpoint publik).
+  /// Mengambil seluruh riwayat pendidikan (endpoint publik).
   Future<List<Education>> getEducations() async {
     final response = await _client.get(
       _uri('/api/v1/education/'),
